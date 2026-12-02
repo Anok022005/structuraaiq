@@ -1,0 +1,24 @@
+# Environment & Secrets
+.env
+*.log
+logs/
+
+# Databases & User Uploads
+backend/*.db
+backend/*.db-journal
+backend/uploads/
+!backend/uploads/.gitkeep
+
+# Large Binaries & Build Artifacts (>100MB .exe goes to GitHub Releases)
+build/
+dist/
+downloads/*.exe
+*.spec
+backend/ml/models/*.bak
+
+# Python Cache & Tests
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

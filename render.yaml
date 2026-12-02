@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: structuraa
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: Structuraa
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"

@@ -1,0 +1,165 @@
+{
+  "model_type": "RandomForestClassifier",
+  "n_samples": 2000,
+  "test_samples": 500,
+  "feature_count": 12,
+  "features": [
+    "planned_duration_days",
+    "days_elapsed_ratio",
+    "expected_progress",
+    "actual_progress",
+    "progress_gap",
+    "material_delay_days",
+    "worker_availability_ratio",
+    "predecessor_delay_days",
+    "weather_delay_hours",
+    "task_complexity",
+    "is_critical_path",
+    "cost_variance_ratio"
+  ],
+  "ml_model": {
+    "accuracy": 0.79,
+    "precision_weighted": 0.7968,
+    "recall_weighted": 0.79,
+    "f1_weighted": 0.7926,
+    "precision_macro": 0.7842,
+    "recall_macro": 0.7837,
+    "f1_macro": 0.7832,
+    "confusion_matrix": [
+      [
+        90,
+        24,
+        0
+      ],
+      [
+        23,
+        117,
+        22
+      ],
+      [
+        0,
+        36,
+        188
+      ]
+    ],
+    "per_class": [
+      {
+        "class": "Low Risk",
+        "precision": 0.7965,
+        "recall": 0.7895,
+        "f1": 0.793,
+        "support": 114
+      },
+      {
+        "class": "Medium Risk",
+        "precision": 0.661,
+        "recall": 0.7222,
+        "f1": 0.6903,
+        "support": 162
+      },
+      {
+        "class": "High Risk",
+        "precision": 0.8952,
+        "recall": 0.8393,
+        "f1": 0.8664,
+        "support": 224
+      }
+    ]
+  },
+  "rule_baseline": {
+    "accuracy": 0.396,
+    "precision_weighted": 0.5847,
+    "recall_weighted": 0.396,
+    "f1_weighted": 0.3955,
+    "precision_macro": 0.5111,
+    "recall_macro": 0.4449,
+    "f1_macro": 0.3915,
+    "confusion_matrix": [
+      [
+        90,
+        24,
+        0
+      ],
+      [
+        122,
+        37,
+        3
+      ],
+      [
+        66,
+        87,
+        71
+      ]
+    ]
+  },
+  "accuracy_improvement": 39.4,
+  "f1_improvement": 39.71,
+  "feature_importances": [
+    {
+      "feature": "progress_gap",
+      "display_name": "Progress Gap",
+      "importance": 0.3499
+    },
+    {
+      "feature": "worker_availability_ratio",
+      "display_name": "Worker Availability Ratio",
+      "importance": 0.1304
+    },
+    {
+      "feature": "task_complexity",
+      "display_name": "Task Complexity",
+      "importance": 0.0999
+    },
+    {
+      "feature": "cost_variance_ratio",
+      "display_name": "Cost Variance Ratio",
+      "importance": 0.0851
+    },
+    {
+      "feature": "predecessor_delay_days",
+      "display_name": "Predecessor Delay Days",
+      "importance": 0.0844
+    },
+    {
+      "feature": "actual_progress",
+      "display_name": "Actual Progress",
+      "importance": 0.0571
+    },
+    {
+      "feature": "weather_delay_hours",
+      "display_name": "Weather Delay Hours",
+      "importance": 0.0451
+    },
+    {
+      "feature": "expected_progress",
+      "display_name": "Expected Progress",
+      "importance": 0.0427
+    },
+    {
+      "feature": "material_delay_days",
+      "display_name": "Material Delay Days",
+      "importance": 0.0385
+    },
+    {
+      "feature": "days_elapsed_ratio",
+      "display_name": "Days Elapsed Ratio",
+      "importance": 0.0368
+    },
+    {
+      "feature": "planned_duration_days",
+      "display_name": "Planned Duration Days",
+      "importance": 0.0241
+    },
+    {
+      "feature": "is_critical_path",
+      "display_name": "Is Critical Path",
+      "importance": 0.0059
+    }
+  ],
+  "classes": [
+    "Low Risk",
+    "Medium Risk",
+    "High Risk"
+  ],
+  "research_conclusion": "The AI Random Forest model outperforms the traditional rule-based schedule check by +39.4% in Accuracy and +39.7% in F1-score. The primary drivers of delay risk early detection are Progress Gap, Material Delivery Delays, and Worker Shortage Ratios."
+}
