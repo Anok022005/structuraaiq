@@ -279,7 +279,7 @@ async function handleSendLoginOtp() {
     if (res.delivered_via === "smtp") {
       showAuthAlert(`Verification code sent to ${email}. Check your inbox.`, "success");
     } else {
-      showAuthAlert(`OTP generated for ${email}. Configure SMTP in .env for inbox delivery (code logged on server console).`, "info");
+      showAuthAlert(`SMTP is not configured on the server yet, so no email was sent. Add SMTP_HOST, SMTP_USER, and SMTP_PASSWORD to enable inbox delivery.`, "info");
     }
   } catch (err) {
     showAuthAlert(err.message || "Failed to send OTP.");
@@ -337,15 +337,24 @@ async function handleSendSignupOtp(e) {
   try {
     if (btn) { btn.disabled = true; btn.innerText = "Sending OTP..."; }
     const res = await API.sendOtp(email, "signup");
-    document.getElementById("signup-form")?.classList.add("hidden");
-    document.getElementById("signup-otp-verify-form")?.classList.remove("hidden");
-    const targetEl = document.getElementById("signup-otp-target");
-    if (targetEl) targetEl.innerText = `Code sent to ${email}`;
-    startOtpTimer("signup-otp-timer", (res.expires_in_minutes || 5) * 60, "signup");
     if (res.delivered_via === "smtp") {
+      document.getElementById("signup-form")?.classList.add("hidden");
+      document.getElementById("signup-otp-verify-form")?.classList.remove("hidden");
+      const targetEl = document.getElementById("signup-otp-target");
+      if (targetEl) targetEl.innerText = `Code sent to ${email}`;
+      startOtpTimer("signup-otp-timer", (res.expires_in_minutes || 5) * 60, "signup");
       showAuthAlert(`Verification code sent to ${email}. Check your inbox.`, "success");
     } else {
-      showAuthAlert(`OTP generated for ${email}. Configure SMTP in .env for inbox delivery (code logged on server console).`, "info");
+      // SMTP not configured yet: register directly so users aren't blocked from signing up
+      const regRes = await API.register(pendingSignupPayload);
+      localStorage.setItem("structura_token", regRes.token);
+      localStorage.setItem("structura_user", JSON.stringify(regRes.user));
+      state.currentUser = regRes.user;
+      updateUserHeaderUI();
+      showAuthScreen(false);
+      await loadInitialData();
+      navigate("dashboard");
+      showToast("Account created! Configure SMTP in .env / Render to require Email OTP.");
     }
   } catch (err) {
     showAuthAlert(err.message || "Failed to send verification code.");

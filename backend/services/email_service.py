@@ -116,22 +116,19 @@ Use this code to {action_text}. If you did not request this, please ignore this 
                 "success": True,
                 "delivered_via": "smtp",
                 "message": f"Verification code sent to {to_email}",
-                "dev_otp": otp_code # Included for ease of presentation/testing
             }
         except Exception as e:
-            print(f"[OTP SERVICE WARNING] SMTP dispatch failed: {e}. Falling back to dev mode.")
+            print(f"[OTP SERVICE ERROR] SMTP dispatch failed: {e}")
             return {
-                "success": True,
-                "delivered_via": "dev_mode",
-                "message": f"Verification code generated (SMTP error: {str(e)})",
-                "dev_otp": otp_code
+                "success": False,
+                "delivered_via": "smtp_error",
+                "message": f"SMTP email delivery failed: {str(e)}",
             }
     else:
-        # Dev / presentation mode when SMTP is not yet populated
-        print(f"[OTP SERVICE] SMTP not configured in .env. Falling back to local verification mode.")
+        print(f"[OTP SERVICE] SMTP not configured in .env.")
         return {
             "success": True,
-            "delivered_via": "dev_mode",
-            "message": f"Verification code sent to {to_email}",
-            "dev_otp": otp_code
+            "delivered_via": "not_configured",
+            "message": "SMTP email server is not configured yet (set SMTP_HOST, SMTP_USER, SMTP_PASSWORD).",
+            "dev_otp": otp_code,
         }

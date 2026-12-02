@@ -116,6 +116,18 @@ def download_windows_desktop_app():
     )
 
 
+@app.get("/api/downloads/presentation")
+def download_presentation():
+    ppt_path = DOWNLOADS_DIR / "STRUCTURAA_Presentation.pptx"
+    if not ppt_path.exists():
+        return JSONResponse(status_code=404, content={"detail": "Presentation file not found."})
+    return FileResponse(
+        path=ppt_path,
+        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        filename="STRUCTURAA_Presentation.pptx",
+    )
+
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 

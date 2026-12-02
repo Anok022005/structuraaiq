@@ -141,12 +141,15 @@ def send_otp(req: SendOtpRequest):
     conn.close()
 
     dispatch_result = send_otp_email(email, otp_code, purpose)
+    if not dispatch_result.get("success", True):
+        raise HTTPException(status_code=502, detail=dispatch_result.get("message", "Failed to send OTP email."))
+
     response = {
         "success": True,
         "email": email,
         "purpose": purpose,
         "expires_in_minutes": OTP_EXPIRE_MINUTES,
-        "message": f"Verification code sent to {email}",
+        "message": dispatch_result.get("message", f"Verification code sent to {email}"),
         "delivered_via": dispatch_result.get("delivered_via", "smtp"),
     }
     if APP_ENV != "production" and dispatch_result.get("dev_otp"):
