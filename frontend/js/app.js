@@ -276,10 +276,11 @@ async function handleSendLoginOtp() {
     const res = await API.sendOtp(email, "login");
     document.getElementById("login-otp-step2")?.classList.remove("hidden");
     startOtpTimer("login-otp-timer", (res.expires_in_minutes || 5) * 60, "login");
-    if (res.delivered_via === "smtp") {
+    const sentOk = ["smtp", "https_webhook", "brevo_api", "resend_api"].includes(res.delivered_via);
+    if (sentOk) {
       showAuthAlert(`Verification code sent to ${email}. Check your inbox.`, "success");
     } else {
-      showAuthAlert(`SMTP is not configured on the server yet, so no email was sent. Add SMTP_HOST, SMTP_USER, and SMTP_PASSWORD to enable inbox delivery.`, "info");
+      showAuthAlert(`Email delivery is not configured on the server yet. Use Password sign-in or configure HTTPS email.`, "info");
     }
   } catch (err) {
     showAuthAlert(err.message || "Failed to send OTP.");
@@ -337,7 +338,8 @@ async function handleSendSignupOtp(e) {
   try {
     if (btn) { btn.disabled = true; btn.innerText = "Sending OTP..."; }
     const res = await API.sendOtp(email, "signup");
-    if (res.delivered_via === "smtp") {
+    const sentOk = ["smtp", "https_webhook", "brevo_api", "resend_api"].includes(res.delivered_via);
+    if (sentOk) {
       document.getElementById("signup-form")?.classList.add("hidden");
       document.getElementById("signup-otp-verify-form")?.classList.remove("hidden");
       const targetEl = document.getElementById("signup-otp-target");
@@ -345,25 +347,42 @@ async function handleSendSignupOtp(e) {
       startOtpTimer("signup-otp-timer", (res.expires_in_minutes || 5) * 60, "signup");
       showAuthAlert(`Verification code sent to ${email}. Check your inbox.`, "success");
     } else {
-      // SMTP not configured yet: register directly so users aren't blocked from signing up
-      const regRes = await API.register(pendingSignupPayload);
-      localStorage.setItem("structura_token", regRes.token);
-      localStorage.setItem("structura_user", JSON.stringify(regRes.user));
-      state.currentUser = regRes.user;
-      updateUserHeaderUI();
-      showAuthScreen(false);
-      await loadInitialData();
-      navigate("dashboard");
-      showToast("Account created! Configure SMTP in .env / Render to require Email OTP.");
+      await handleDirectPasswordSignup();
     }
   } catch (err) {
-    showAuthAlert(err.message || "Failed to send verification code.");
+    showAuthAlert((err.message || "Failed to send verification code.") + " — You can continue with password below.");
+    document.getElementById("btn-signup-fallback")?.classList.remove("hidden");
   } finally {
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = `<span>Send Email Verification OTP</span> <i data-lucide="mail" class="w-3.5 h-3.5"></i>`;
       lucide.createIcons();
     }
+  }
+}
+
+async function handleDirectPasswordSignup() {
+  const full_name = document.getElementById("reg-fullname").value.trim();
+  const username = document.getElementById("reg-username").value.trim();
+  const role = document.getElementById("reg-role").value;
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
+  if (!full_name || !username || !email || !password) {
+    showAuthAlert("Please fill in all fields first.");
+    return;
+  }
+  try {
+    const regRes = await API.register({ full_name, username, role, email, password });
+    localStorage.setItem("structura_token", regRes.token);
+    localStorage.setItem("structura_user", JSON.stringify(regRes.user));
+    state.currentUser = regRes.user;
+    updateUserHeaderUI();
+    showAuthScreen(false);
+    await loadInitialData();
+    navigate("dashboard");
+    showToast("Workspace created!");
+  } catch (err) {
+    showAuthAlert(err.message || "Registration failed.");
   }
 }
 

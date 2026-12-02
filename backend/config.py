@@ -67,13 +67,16 @@ VISION_CUSTOM_MODEL_PATH = MODEL_DIR / os.getenv("VISION_CUSTOM_MODEL", "structu
 VISION_BASE_MODEL = os.getenv("VISION_BASE_MODEL", str(MODEL_DIR / "yolo11n.pt"))
 VISION_CONFIDENCE_THRESHOLD = float(os.getenv("VISION_CONFIDENCE_THRESHOLD", "0.35"))
 
-# SMTP & OTP Settings
+# SMTP & HTTPS Email OTP Settings
 SMTP_HOST = os.getenv("SMTP_HOST", "")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", os.getenv("SMTP_USER", "noreply@structura.ai"))
-SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "Structura Security")
+SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "Structuraa Security")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+EMAIL_WEBHOOK_URL = os.getenv("EMAIL_WEBHOOK_URL", "")
 OTP_EXPIRE_MINUTES = int(os.getenv("OTP_EXPIRE_MINUTES", "5"))
 
 # Ensure required directories exist

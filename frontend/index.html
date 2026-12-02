@@ -144,6 +144,9 @@
             <span>Send Email Verification OTP</span>
             <i data-lucide="mail" class="w-3.5 h-3.5"></i>
           </button>
+          <button type="button" id="btn-signup-fallback" onclick="handleDirectPasswordSignup()" class="hidden w-full py-2.5 rounded-xl font-bold text-xs bg-white border border-[#ded3c3] text-slate-700 hover:bg-[#f7f2eb] transition">
+            Continue Without Email OTP (Create with Password)
+          </button>
         </form>
 
         <form id="signup-otp-verify-form" onsubmit="handleCompleteSignupWithOtp(event)" class="space-y-3 hidden">
