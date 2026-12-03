@@ -82,7 +82,25 @@ class StructuraVisionEngine:
         custom_onnx = MODEL_DIR / "structura_construction_yolo.onnx"
         base_onnx = MODEL_DIR / "yolov8n.onnx"
 
-        # Try Ultralytics PyTorch first if custom .pt exists or no ONNX exists
+        # Prefer lightweight ONNXRuntime when custom PyTorch (.pt) weights are not present (saves ~250MB RAM)
+        if not VISION_CUSTOM_MODEL_PATH.exists() and (custom_onnx.exists() or base_onnx.exists()):
+            import onnxruntime as ort
+
+            onnx_path = custom_onnx if custom_onnx.exists() else base_onnx
+            self._onnx_sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            inp = self._onnx_sess.get_inputs()[0]
+            self._onnx_input_name = inp.name
+            ih = inp.shape[2] if isinstance(inp.shape[2], int) else 640
+            iw = inp.shape[3] if isinstance(inp.shape[3], int) else 640
+            self._onnx_hw = (ih, iw)
+            self.model_name = onnx_path.name
+            self.is_custom_construction_model = onnx_path == custom_onnx
+            self.model_version = "custom-construction-onnx-v1" if self.is_custom_construction_model else "yolov8n-onnx-coco"
+            self._backend = "onnx"
+            logger.info(f"Loaded ONNXRuntime YOLO model: {onnx_path} (input {ih}x{iw})")
+            return
+
+        # Try Ultralytics PyTorch if custom .pt exists or no ONNX exists
         try:
             from ultralytics import YOLO
             if VISION_CUSTOM_MODEL_PATH.exists():
@@ -103,7 +121,7 @@ class StructuraVisionEngine:
         except Exception as e:
             logger.warning(f"PyTorch/Ultralytics backend unavailable ({e}); using ONNXRuntime backend.")
 
-        # ONNXRuntime backend
+        # Final ONNXRuntime fallback
         import onnxruntime as ort
 
         onnx_path = custom_onnx if custom_onnx.exists() else base_onnx
